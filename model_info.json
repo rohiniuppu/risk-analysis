@@ -1,0 +1,31 @@
+{
+  "model_name": "Gradient Boosting",
+  "accuracy": 0.766,
+  "cv_accuracy": 0.7582,
+  "feature_columns": [
+    "age",
+    "gender",
+    "bmi",
+    "smoking",
+    "alcohol_consumption",
+    "physical_activity_hrs",
+    "sleep_hours",
+    "diet_quality",
+    "stress_level",
+    "water_intake_liters",
+    "screen_time_hrs",
+    "daily_steps",
+    "bp_systolic",
+    "bp_diastolic",
+    "cholesterol",
+    "blood_sugar",
+    "heart_rate",
+    "family_history"
+  ],
+  "risk_labels": [
+    "Low Risk",
+    "Moderate Risk",
+    "High Risk",
+    "Critical Risk"
+  ]
+}

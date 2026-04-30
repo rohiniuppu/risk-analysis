@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}HealthPredict AI - Your Results{% endblock %}
+
+{% block content %}
+{% if error %}
+<section class="error-section">
+    <div class="error-card">
+        <div class="error-icon">⚠️</div>
+        <h2>Error</h2>
+        <p>{{ error }}</p>
+        <a href="/" class="btn-back">← Try Again</a>
+    </div>
+</section>
+{% else %}
+
+<!-- Result Hero -->
+<section class="result-hero">
+    <div class="result-hero-content">
+        <div class="result-badge">🔮 Prediction Complete</div>
+        <h1 class="result-title">Your Health Risk Assessment</h1>
+    </div>
+</section>
+
+<!-- Main Risk Card -->
+<section class="result-section">
+    <div class="risk-card risk-level-{{ result.risk_index }}">
+        <div class="risk-gauge">
+            <div class="gauge-ring" style="--risk-color: {{ result.risk_color }}; --risk-percent: {{ result.confidence }};">
+                <div class="gauge-inner">
+                    <span class="gauge-value">{{ result.confidence }}%</span>
+                    <span class="gauge-label">Confidence</span>
+                </div>
+            </div>
+        </div>
+        <div class="risk-info">
+            <div class="risk-level-badge" style="background: {{ result.risk_color }}20; color: {{ result.risk_color }}; border: 1px solid {{ result.risk_color }}50;">
+                {{ result.risk_level }}
+            </div>
+            <p class="risk-description">
+                {% if result.risk_index == 0 %}
+                    Your lifestyle data indicates a <strong>low health risk</strong>. Keep maintaining your healthy habits!
+                {% elif result.risk_index == 1 %}
+                    Your lifestyle shows <strong>moderate health risk</strong>. Some areas need attention to improve your health profile.
+                {% elif result.risk_index == 2 %}
+                    Your data indicates <strong>high health risk</strong>. Significant lifestyle changes are recommended.
+                {% else %}
+                    Your assessment shows <strong>critical health risk</strong>. Please consult a healthcare professional immediately.
+                {% endif %}
+            </p>
+            <div class="model-info-tag">
+                Model: {{ result.model_name }} · Accuracy: {{ (result.model_accuracy * 100)|round(1) }}%
+            </div>
+        </div>
+    </div>
+
+    <!-- Probability Breakdown -->
+    <div class="probability-card">
+        <h2 class="section-title">
+            <span class="section-icon">📊</span> Risk Probability Breakdown
+        </h2>
+        <div class="probability-bars">
+            {% for label, prob in result.probabilities.items() %}
+            <div class="prob-item">
+                <div class="prob-header">
+                    <span class="prob-label">{{ label }}</span>
+                    <span class="prob-value">{{ prob }}%</span>
+                </div>
+                <div class="prob-bar-bg">
+                    <div class="prob-bar-fill prob-bar-{{ loop.index0 }}" 
+                         style="width: {{ prob }}%;" data-width="{{ prob }}"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Input Summary -->
+    <div class="input-summary-card">
+        <h2 class="section-title">
+            <span class="section-icon">📋</span> Your Input Summary
+        </h2>
+        <div class="summary-grid">
+            <div class="summary-item">
+                <span class="summary-label">Age</span>
+                <span class="summary-value">{{ result.input_data.age }} years</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Gender</span>
+                <span class="summary-value">{{ 'Male' if result.input_data.gender == 1 else 'Female' }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">BMI</span>
+                <span class="summary-value">{{ result.input_data.bmi }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Smoking</span>
+                <span class="summary-value">{{ ['Never', 'Former', 'Current'][result.input_data.smoking] }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Alcohol</span>
+                <span class="summary-value">{{ ['None', 'Light', 'Moderate', 'Heavy'][result.input_data.alcohol_consumption] }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Exercise</span>
+                <span class="summary-value">{{ result.input_data.physical_activity_hrs }} hrs/wk</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Sleep</span>
+                <span class="summary-value">{{ result.input_data.sleep_hours }} hrs</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Diet Quality</span>
+                <span class="summary-value">{{ result.input_data.diet_quality }}/10</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Stress</span>
+                <span class="summary-value">{{ result.input_data.stress_level }}/10</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">BP</span>
+                <span class="summary-value">{{ result.input_data.bp_systolic }}/{{ result.input_data.bp_diastolic }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Cholesterol</span>
+                <span class="summary-value">{{ result.input_data.cholesterol }} mg/dL</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Blood Sugar</span>
+                <span class="summary-value">{{ result.input_data.blood_sugar }} mg/dL</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommendations -->
+    {% if result.recommendations %}
+    <div class="recommendations-card">
+        <h2 class="section-title">
+            <span class="section-icon">💡</span> Personalized Recommendations
+        </h2>
+        <div class="recommendations-list">
+            {% for rec in result.recommendations %}
+            <div class="recommendation-item priority-{{ rec.priority }}">
+                <div class="rec-icon">{{ rec.icon }}</div>
+                <div class="rec-content">
+                    <h3 class="rec-title">{{ rec.title }}</h3>
+                    <p class="rec-text">{{ rec.text }}</p>
+                </div>
+                <span class="rec-priority-badge priority-badge-{{ rec.priority }}">
+                    {{ rec.priority|upper }}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Action Buttons -->
+    <div class="result-actions">
+        <a href="/" class="btn-secondary">
+            <span>🔄</span> New Prediction
+        </a>
+        <a href="/dashboard" class="btn-primary">
+            <span>📊</span> View Dashboard
+        </a>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Animate probability bars on load
+    document.addEventListener('DOMContentLoaded', function() {
+        const bars = document.querySelectorAll('.prob-bar-fill');
+        bars.forEach((bar, index) => {
+            const width = bar.getAttribute('data-width');
+            bar.style.width = '0%';
+            setTimeout(() => {
+                bar.style.transition = 'width 1s cubic-bezier(0.4, 0, 0.2, 1)';
+                bar.style.width = width + '%';
+            }, 200 + index * 150);
+        });
+
+        // Animate gauge
+        const gaugeRing = document.querySelector('.gauge-ring');
+        if (gaugeRing) {
+            gaugeRing.classList.add('animate');
+        }
+    });
+</script>
+{% endblock %}

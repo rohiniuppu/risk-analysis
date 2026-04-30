@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}HealthPredict AI - Predict Your Health Risk{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content">
+        <div class="hero-badge">🤖 AI-Powered Health Analysis</div>
+        <h1 class="hero-title">
+            Smart <span class="gradient-text">Health Risk</span> Prediction
+        </h1>
+        <p class="hero-subtitle">
+            Enter your lifestyle data below and let our machine learning model analyze your health risk profile with personalized recommendations.
+        </p>
+    </div>
+</section>
+
+<!-- Prediction Form -->
+<section class="form-section">
+    <form action="/predict" method="POST" id="prediction-form">
+        
+        <!-- Demographics -->
+        <div class="form-group-card">
+            <div class="card-header">
+                <span class="card-icon">👤</span>
+                <h2 class="card-title">Demographics</h2>
+            </div>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="age">Age</label>
+                    <input type="number" id="age" name="age" min="18" max="100" value="30" required>
+                    <span class="field-hint">18 - 100 years</span>
+                </div>
+                <div class="form-field">
+                    <label for="gender">Gender</label>
+                    <select id="gender" name="gender" required>
+                        <option value="0">Female</option>
+                        <option value="1">Male</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="bmi">BMI</label>
+                    <input type="number" id="bmi" name="bmi" min="15" max="50" step="0.1" value="22.5" required>
+                    <span class="field-hint">Body Mass Index</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lifestyle Habits -->
+        <div class="form-group-card">
+            <div class="card-header">
+                <span class="card-icon">🌿</span>
+                <h2 class="card-title">Lifestyle Habits</h2>
+            </div>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="smoking">Smoking Status</label>
+                    <select id="smoking" name="smoking" required>
+                        <option value="0">Never Smoked</option>
+                        <option value="1">Former Smoker</option>
+                        <option value="2">Current Smoker</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="alcohol_consumption">Alcohol Consumption</label>
+                    <select id="alcohol_consumption" name="alcohol_consumption" required>
+                        <option value="0">None</option>
+                        <option value="1">Light</option>
+                        <option value="2">Moderate</option>
+                        <option value="3">Heavy</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="physical_activity_hrs">Exercise (hrs/week)</label>
+                    <input type="number" id="physical_activity_hrs" name="physical_activity_hrs" 
+                           min="0" max="20" step="0.5" value="3.0" required>
+                    <span class="field-hint">Hours per week</span>
+                </div>
+                <div class="form-field">
+                    <label for="sleep_hours">Sleep (hrs/night)</label>
+                    <input type="number" id="sleep_hours" name="sleep_hours" 
+                           min="3" max="12" step="0.5" value="7.0" required>
+                    <span class="field-hint">Hours per night</span>
+                </div>
+                <div class="form-field">
+                    <label for="diet_quality">Diet Quality</label>
+                    <div class="range-container">
+                        <input type="range" id="diet_quality" name="diet_quality" 
+                               min="1" max="10" step="0.5" value="5">
+                        <span class="range-value" id="diet_quality_val">5.0</span>
+                    </div>
+                    <span class="field-hint">1 = Poor, 10 = Excellent</span>
+                </div>
+                <div class="form-field">
+                    <label for="stress_level">Stress Level</label>
+                    <div class="range-container">
+                        <input type="range" id="stress_level" name="stress_level" 
+                               min="1" max="10" step="0.5" value="5">
+                        <span class="range-value" id="stress_level_val">5.0</span>
+                    </div>
+                    <span class="field-hint">1 = Low, 10 = Very High</span>
+                </div>
+                <div class="form-field">
+                    <label for="water_intake_liters">Water Intake (L/day)</label>
+                    <input type="number" id="water_intake_liters" name="water_intake_liters" 
+                           min="0.5" max="5" step="0.1" value="2.0" required>
+                    <span class="field-hint">Liters per day</span>
+                </div>
+                <div class="form-field">
+                    <label for="screen_time_hrs">Screen Time (hrs/day)</label>
+                    <input type="number" id="screen_time_hrs" name="screen_time_hrs" 
+                           min="1" max="16" step="0.5" value="7.0" required>
+                    <span class="field-hint">Hours per day</span>
+                </div>
+                <div class="form-field">
+                    <label for="daily_steps">Daily Steps</label>
+                    <input type="number" id="daily_steps" name="daily_steps" 
+                           min="500" max="25000" step="100" value="6000" required>
+                    <span class="field-hint">Average steps/day</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Health Metrics -->
+        <div class="form-group-card">
+            <div class="card-header">
+                <span class="card-icon">🩺</span>
+                <h2 class="card-title">Health Metrics</h2>
+            </div>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="bp_systolic">Blood Pressure (Systolic)</label>
+                    <input type="number" id="bp_systolic" name="bp_systolic" 
+                           min="85" max="220" value="120" required>
+                    <span class="field-hint">mmHg (top number)</span>
+                </div>
+                <div class="form-field">
+                    <label for="bp_diastolic">Blood Pressure (Diastolic)</label>
+                    <input type="number" id="bp_diastolic" name="bp_diastolic" 
+                           min="55" max="140" value="80" required>
+                    <span class="field-hint">mmHg (bottom number)</span>
+                </div>
+                <div class="form-field">
+                    <label for="cholesterol">Cholesterol</label>
+                    <input type="number" id="cholesterol" name="cholesterol" 
+                           min="100" max="400" value="200" required>
+                    <span class="field-hint">mg/dL</span>
+                </div>
+                <div class="form-field">
+                    <label for="blood_sugar">Blood Sugar (Fasting)</label>
+                    <input type="number" id="blood_sugar" name="blood_sugar" 
+                           min="65" max="350" value="100" required>
+                    <span class="field-hint">mg/dL</span>
+                </div>
+                <div class="form-field">
+                    <label for="heart_rate">Resting Heart Rate</label>
+                    <input type="number" id="heart_rate" name="heart_rate" 
+                           min="48" max="120" value="72" required>
+                    <span class="field-hint">beats per minute</span>
+                </div>
+                <div class="form-field">
+                    <label for="family_history">Family History of Disease</label>
+                    <select id="family_history" name="family_history" required>
+                        <option value="0">No</option>
+                        <option value="1">Yes</option>
+                    </select>
+                    <span class="field-hint">Heart disease, diabetes, etc.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="form-submit">
+            <button type="submit" class="btn-predict" id="predict-btn">
+                <span class="btn-icon">🔮</span>
+                <span class="btn-text">Analyze Health Risk</span>
+                <span class="btn-loader" style="display:none;">
+                    <span class="spinner"></span> Analyzing...
+                </span>
+            </button>
+        </div>
+    </form>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">🧠</div>
+            <h3>ML-Powered</h3>
+            <p>Advanced machine learning algorithms analyze 18+ health parameters for accurate predictions.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📋</div>
+            <h3>Personalized</h3>
+            <p>Get tailored health recommendations based on your unique lifestyle profile.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3>Data-Driven</h3>
+            <p>Trained on 5,000+ health records with cross-validated accuracy metrics.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3>Instant Results</h3>
+            <p>Get your health risk assessment in seconds with confidence scores.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Range slider value display
+    document.querySelectorAll('input[type="range"]').forEach(slider => {
+        const valSpan = document.getElementById(slider.id + '_val');
+        if (valSpan) {
+            slider.addEventListener('input', () => {
+                valSpan.textContent = parseFloat(slider.value).toFixed(1);
+            });
+        }
+    });
+
+    // Form submission animation
+    document.getElementById('prediction-form').addEventListener('submit', function() {
+        const btn = document.getElementById('predict-btn');
+        btn.querySelector('.btn-text').style.display = 'none';
+        btn.querySelector('.btn-icon').style.display = 'none';
+        btn.querySelector('.btn-loader').style.display = 'inline-flex';
+        btn.disabled = true;
+    });
+</script>
+{% endblock %}
